@@ -1,312 +1,295 @@
-var mySprite, score, wtegssf, my_2, my_3, my_1, level;
-
-keyPressed("when", "up", function () {
-  addBehaviorSimple(({costume: "spacebattle_06_1"}), new Behavior(moving_with_arrow_keys, []));
-});
-
-keyPressed("while", "left", function () {
-  addBehaviorSimple(({costume: "spacebattle_06_1"}), new Behavior(moving_with_arrow_keys, []));
-});
-
-keyPressed("when", "up", function () {
-  makeNewSpriteAnon("animation_1", locationOf({name: 'mySprite'}));
-  setProp(({costume: "animation_1"}), "scale", 10);
-  addBehaviorSimple(({costume: "animation_1"}), new Behavior(moving_north, []));
-});
-
-setBackgroundImageAs("space");
-createNewSprite({name: 'mySprite'}, "spacebattle_06_1", ({"x":170,"y":385}));
-setProp(({costume: "spacebattle_06_1"}), "scale", 60);
-turn(({costume: "spacebattle_06_1"}), 90, "left");
-createNewSprite({name: 'my_1'}, "retrocreature_16_1", ({"x":41,"y":73}));
-setProp(({costume: "retrocreature_16_1"}), "scale", 50);
-createNewSprite({name: 'my_1'}, "retrocreature_01_1", ({"x":201,"y":84}));
-setProp(({costume: "retrocreature_01_1"}), "scale", 50);
-createNewSprite({name: 'my_1'}, "retrocreature_14_1", ({"x":355,"y":84}));
-setProp(({costume: "retrocreature_14_1"}), "scale", 50);
-addBehaviorSimple(({costume: "retrocreature_16_1"}), new Behavior(patrolling, []));
-addBehaviorSimple(({costume: "retrocreature_01_1"}), new Behavior(patrolling, []));
-addBehaviorSimple(({costume: "retrocreature_14_1"}), new Behavior(patrolling, []));
-showVariable("score","score", ({"x":348,"y":25}));
-score = 0;
-showVariable("level","level", ({"x":47,"y":25}));
-level = 1;
-wtegssf = 0;
-
-keyPressed("while", "down", function () {
-  addBehaviorSimple(({costume: "spacebattle_06_1"}), new Behavior(moving_with_arrow_keys, []));
-});
-
-everyInterval(2.5, "seconds", function () {
-  makeNewSpriteAnon("animation_3", locationOf({name: 'my_3'}));
-  setProp(({costume: "animation_3"}), "scale", 8);
-  addBehaviorSimple(({costume: "animation_3"}), new Behavior(moving_south, []));
-});
-
-checkTouching("when", ({costume: "animation_3"}), ({costume: "spacebattle_06_1"}), function (extraArgs) {
-  destroy(({costume: "spacebattle_06_1"}));
-  wtegssf = (typeof wtegssf === 'number' ? wtegssf : 0) + 1;
-  destroy(({costume: "animation_3"}));
-  createNewSprite({name: 'mySprite'}, "spacebattle_06_1", ({"x":188,"y":367}));
-  setProp(({costume: "spacebattle_06_1"}), "scale", 50);
-  turn(({costume: "spacebattle_06_1"}), 90, "left");
-  if (wtegssf == 3) {
-    destroy(({costume: "animation_1"}));
-    destroy(({costume: "animation_2"}));
-    destroy(({costume: "retrocreature_14_1"}));
-    destroy(({costume: "retrocreature_01_1"}));
-    destroy(({costume: "retrocreature_16_1"}));
-    destroy(({costume: "spacebattle_06_1"}));
-    setBackgroundImageAs("cave");
-    showTitleScreen('Game Over', '');
-  }
-});
-
-checkTouching("when", ({costume: "animation_1"}), ({costume: "retrocreature_16_1"}), function (extraArgs) {
-  destroy(({costume: "retrocreature_16_1"}));
-  score = (typeof score === 'number' ? score : 0) + 1;
-  destroy(({costume: "animation_1"}));
-  createNewSprite({name: 'my_1'}, "retrocreature_16_1", ({"x":69,"y":107}));
-  setProp(({costume: "retrocreature_16_1"}), "scale", 50);
-  addBehaviorSimple(({costume: "retrocreature_16_1"}), new Behavior(patrolling, []));
-  if (score == 9) {
-    level = level + 1;
-    score = 0;
-    if (level == 5) {
-      destroy(({costume: "retrocreature_14_1"}));
-      destroy(({costume: "retrocreature_01_1"}));
-      destroy(({costume: "retrocreature_16_1"}));
-      destroy(({costume: "spacebattle_06_1"}));
-      hideVariable("score","score");
-      setBackgroundImageAs("cave");
-      showTitleScreen('You win', '');
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Space Battle Game</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #090a0f;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: white;
     }
-  }
-});
-
-checkTouching("when", ({costume: "animation_1"}), ({costume: "retrocreature_01_1"}), function (extraArgs) {
-  destroy(({costume: "retrocreature_01_1"}));
-  score = (typeof score === 'number' ? score : 0) + 1;
-  destroy(({costume: "animation_1"}));
-  createNewSprite({name: 'my_2'}, "retrocreature_01_1", ({"x":197,"y":97}));
-  setProp(({costume: "retrocreature_01_1"}), "scale", 50);
-  addBehaviorSimple(({costume: "retrocreature_01_1"}), new Behavior(patrolling, []));
-  if (score == 9) {
-    level = level + 1;
-    score = 0;
-    if (level == 5) {
-      destroy(({costume: "retrocreature_14_1"}));
-      destroy(({costume: "retrocreature_01_1"}));
-      destroy(({costume: "retrocreature_16_1"}));
-      destroy(({costume: "spacebattle_06_1"}));
-      hideVariable("score","score");
-      setBackgroundImageAs("cave");
-      showTitleScreen('You win', '');
+    canvas {
+      border: 3px solid #3a3f58;
+      border-radius: 8px;
+      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+      box-shadow: 0 0 25px rgba(0, 200, 255, 0.2);
     }
-  }
-});
-
-checkTouching("when", ({costume: "animation_1"}), ({costume: "retrocreature_14_1"}), function (extraArgs) {
-  destroy(({costume: "retrocreature_14_1"}));
-  score = (typeof score === 'number' ? score : 0) + 1;
-  destroy(({costume: "animation_1"}));
-  createNewSprite({name: 'my_3'}, "retrocreature_14_1", ({"x":324,"y":108}));
-  setProp(({costume: "retrocreature_14_1"}), "scale", 50);
-  addBehaviorSimple(({costume: "retrocreature_14_1"}), new Behavior(patrolling, []));
-  if (score == 9) {
-    level = level + 1;
-    score = 0;
-    if (level == 5) {
-      destroy(({costume: "retrocreature_14_1"}));
-      destroy(({costume: "retrocreature_01_1"}));
-      destroy(({costume: "retrocreature_16_1"}));
-      destroy(({costume: "spacebattle_06_1"}));
-      hideVariable("score","score");
-      setBackgroundImageAs("cave");
-      showTitleScreen('You win', '');
+    .instructions {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #a0a8c0;
     }
-  }
-});
+  </style>
+</head>
+<body>
 
-keyPressed("while", "right", function () {
-  addBehaviorSimple(({costume: "spacebattle_06_1"}), new Behavior(moving_with_arrow_keys, []));
-});
+  <canvas id="gameCanvas" width="400" height="450"></canvas>
+  <div class="instructions">
+    Use <b>Arrow Keys</b> to move &bull; Press <b>Up Arrow</b> (or <b>Space</b>) to shoot &bull; Press <b>R</b> to restart
+  </div>
 
-everyInterval(2, "seconds", function () {
-  makeNewSpriteAnon("animation_3", locationOf({name: 'my_2'}));
-  setProp(({costume: "animation_3"}), "scale", 8);
-  addBehaviorSimple(({costume: "animation_3"}), new Behavior(moving_south, []));
-});
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
 
-everyInterval(1.5, "seconds", function () {
-  makeNewSpriteAnon("animation_3", locationOf({name: 'my_1'}));
-  setProp(({costume: "animation_3"}), "scale", 8);
-  addBehaviorSimple(({costume: "animation_3"}), new Behavior(moving_south, []));
-});
+    // Game Variables (Matching your Code.org logic)
+    let score = 0;
+    let level = 1;
+    let hitsTaken = 0; // 'wtegssf' in your original code
+    let gameState = "PLAYING"; // PLAYING, GAMEOVER, WIN
 
-keyPressed("while", "down", function () {
-  addBehaviorSimple(({costume: "spacebattle_06_1"}), new Behavior(moving_with_arrow_keys, []));
-});
-function moving_west(this_sprite) {
-  moveInDirection(this_sprite, getProp(this_sprite, "speed"), "West");
-}
+    // Player Setup
+    const player = {
+      x: 180,
+      y: 385,
+      width: 36,
+      height: 36,
+      speed: 5
+    };
 
-function spinning_right(this_sprite) {
-  turn(this_sprite, 6, "right");
-}
+    // Enemies Setup (3 patrolling retro creatures)
+    let enemies = [];
+    function initEnemies() {
+      enemies = [
+        { id: 1, x: 40,  y: 70, width: 32, height: 32, speed: 2.2, dir: 1, fireRate: 1500, lastShot: Date.now(), emoji: "👾" },
+        { id: 2, x: 200, y: 85, width: 32, height: 32, speed: 2.5, dir: -1, fireRate: 2000, lastShot: Date.now(), emoji: "👽" },
+        { id: 3, x: 340, y: 70, width: 32, height: 32, speed: 2.0, dir: 1, fireRate: 2500, lastShot: Date.now(), emoji: "🛸" }
+      ];
+    }
 
-function growing(this_sprite) {
-  changePropBy(this_sprite, "scale", 1);
-}
+    // Projectiles
+    let playerLasers = [];
+    let enemyLasers = [];
 
-function swimming_left_and_right(this_sprite) {
-  if (getProp(this_sprite, "direction") == 0) {
-    mirrorSprite(this_sprite, "right");
-  } else if (getProp(this_sprite, "direction") == 180) {
-    mirrorSprite(this_sprite, "left");
-  }
-  moveForward(this_sprite, getProp(this_sprite, "speed"));
-  if (isTouchingEdges(this_sprite)) {
-    edgesDisplace(this_sprite);
-    changePropBy(this_sprite, "direction", 180);
-  }
-}
+    // Background Stars
+    const stars = Array.from({ length: 45 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      size: Math.random() * 2 + 1
+    }));
 
-function moving_east(this_sprite) {
-  moveInDirection(this_sprite, getProp(this_sprite, "speed"), "East");
-}
+    // Keyboard Tracking
+    const keys = {};
+    window.addEventListener("keydown", (e) => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+        e.preventDefault();
+      }
+      
+      // Shoot when Up or Space is pressed (matches keyPressed("when", "up"))
+      if ((e.code === "ArrowUp" || e.code === "Space") && !keys[e.code] && gameState === "PLAYING") {
+        playerLasers.push({
+          x: player.x + player.width / 2 - 3,
+          y: player.y,
+          width: 6,
+          height: 14,
+          speed: 7
+        });
+      }
 
-function moving_north(this_sprite) {
-  moveInDirection(this_sprite, getProp(this_sprite, "speed"), "North");
-}
+      // Restart game
+      if (e.code === "KeyR" && gameState !== "PLAYING") {
+        resetGame();
+      }
 
-function patrolling(this_sprite) {
-  moveForward(this_sprite, getProp(this_sprite, "speed"));
-  if (isTouchingEdges(this_sprite)) {
-    edgesDisplace(this_sprite);
-    changePropBy(this_sprite, "direction", 180);
-  }
-  if (getProp(this_sprite, "direction") > 270 || getProp(this_sprite, "direction") < 90) {
-    mirrorSprite(this_sprite, "right");
-  } else {
-    mirrorSprite(this_sprite, "left");
-  }
-}
+      keys[e.code] = true;
+    });
 
-function moving_south(this_sprite) {
-  moveInDirection(this_sprite, getProp(this_sprite, "speed"), "South");
-}
+    window.addEventListener("keyup", (e) => {
+      keys[e.code] = false;
+    });
 
-function math_random_int(a, b) {
-  if (a > b) {
-    // Swap a and b to ensure a is smaller.
-    var c = a;
-    a = b;
-    b = c;
-  }
-  return Math.floor(Math.random() * (b - a + 1) + a);
-}
+    function resetGame() {
+      score = 0;
+      level = 1;
+      hitsTaken = 0;
+      player.x = 180;
+      player.y = 385;
+      playerLasers = [];
+      enemyLasers = [];
+      gameState = "PLAYING";
+      initEnemies();
+    }
 
-function jittering(this_sprite) {
-  changePropBy(this_sprite, "scale", math_random_int(-1, 1));
-}
+    // Collision Detection Helper (AABB)
+    function isColliding(a, b) {
+      return (
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y
+      );
+    }
 
-function wandering(this_sprite) {
-  withPercentChance(20, function () {
-    changePropBy(this_sprite, "direction", math_random_int(-25, 25));
-  });
-  moveForward(this_sprite, getProp(this_sprite, "speed"));
-  if (isTouchingEdges(this_sprite)) {
-    edgesDisplace(this_sprite);
-    changePropBy(this_sprite, "direction", math_random_int(135, 225));
-  }
-  if (getProp(this_sprite, "direction") > 270 || getProp(this_sprite, "direction") < 90) {
-    mirrorSprite(this_sprite, "right");
-  } else {
-    mirrorSprite(this_sprite, "left");
-  }
-}
+    // Main Update Loop
+    function update() {
+      if (gameState !== "PLAYING") return;
 
-function shrinking(this_sprite) {
-  changePropBy(this_sprite, "scale", -1);
-}
+      // Player Movement (moving_with_arrow_keys)
+      if (keys["ArrowLeft"] && player.x > 0) player.x -= player.speed;
+      if (keys["ArrowRight"] && player.x + player.width < canvas.width) player.x += player.speed;
+      if (keys["ArrowUp"] && player.y > 160) player.y -= player.speed;
+      if (keys["ArrowDown"] && player.y + player.height < canvas.height) player.y += player.speed;
 
-function spinning_left(this_sprite) {
-  turn(this_sprite, 6, "left");
-}
+      // Update Player Lasers (moving_north)
+      for (let i = playerLasers.length - 1; i >= 0; i--) {
+        playerLasers[i].y -= playerLasers[i].speed;
+        if (playerLasers[i].y < 0) {
+          playerLasers.splice(i, 1);
+        }
+      }
 
-function moving_with_arrow_keys(this_sprite) {
-  if (isKeyPressed("up")) {
-    moveInDirection(this_sprite, getProp(this_sprite, "speed"), "North");
-  }
-  if (isKeyPressed("down")) {
-    moveInDirection(this_sprite, getProp(this_sprite, "speed"), "South");
-  }
-  if (isKeyPressed("left")) {
-    moveInDirection(this_sprite, getProp(this_sprite, "speed"), "West");
-  }
-  if (isKeyPressed("right")) {
-    moveInDirection(this_sprite, getProp(this_sprite, "speed"), "East");
-  }
-}
+      // Update Enemies (patrolling + everyInterval shooting)
+      const now = Date.now();
+      enemies.forEach((enemy) => {
+        enemy.x += enemy.speed * enemy.dir;
+        if (enemy.x <= 0 || enemy.x + enemy.width >= canvas.width) {
+          enemy.dir *= -1;
+        }
 
-function driving_with_arrow_keys(this_sprite) {
-  if (isKeyPressed("up")) {
-    moveForward(this_sprite, getProp(this_sprite, "speed"));
-  }
-  if (isKeyPressed("down")) {
-    moveBackward(this_sprite, getProp(this_sprite, "speed"));
-  }
-  if (isKeyPressed("left")) {
-    changePropBy(this_sprite, "direction", -5);
-    changePropBy(this_sprite, "rotation", -5);
-  }
-  if (isKeyPressed("right")) {
-    changePropBy(this_sprite, "direction", 5);
-    changePropBy(this_sprite, "rotation", 5);
-  }
-  if (isTouchingEdges(this_sprite)) {
-    edgesDisplace(this_sprite);
-  }
-}
+        // Enemy Shooting (every 1.5s, 2.0s, and 2.5s)
+        if (now - enemy.lastShot >= enemy.fireRate) {
+          enemyLasers.push({
+            x: enemy.x + enemy.width / 2 - 4,
+            y: enemy.y + enemy.height,
+            width: 8,
+            height: 8,
+            speed: 3.5 + (level * 0.4) // Slightly faster per level
+          });
+          enemy.lastShot = now;
+        }
+      });
 
-function fluttering(this_sprite) {
-  changePropBy(this_sprite, "y", math_random_int(-1, 1));
-}
+      // Update Enemy Lasers (moving_south)
+      for (let i = enemyLasers.length - 1; i >= 0; i--) {
+        enemyLasers[i].y += enemyLasers[i].speed;
+        if (enemyLasers[i].y > canvas.height) {
+          enemyLasers.splice(i, 1);
+        }
+      }
 
-function wobbling(this_sprite) {
-  withPercentChance(50, function () {
-    setProp(this_sprite, "rotation", math_random_int(-1, 1));
-  });
-}
+      // Check Collisions: Player Laser vs Enemies
+      for (let i = playerLasers.length - 1; i >= 0; i--) {
+        for (let j = 0; j < enemies.length; j++) {
+          if (isColliding(playerLasers[i], enemies[j])) {
+            playerLasers.splice(i, 1);
+            score += 1;
 
-function moving_west_and_looping(this_sprite) {
-  mirrorSprite(this_sprite, "left");
-  moveInDirection(this_sprite, getProp(this_sprite, "speed"), "West");
-  if (getProp(this_sprite, "x") < -50) {
-    setProp(this_sprite, "x", 450);
-  }
-}
+            // Respawn enemy at random X near the top
+            enemies[j].x = Math.random() * (canvas.width - 40) + 10;
+            enemies[j].y = Math.random() * 40 + 65;
 
-function moving_east_and_looping(this_sprite) {
-  mirrorSprite(this_sprite, "right");
-  moveInDirection(this_sprite, getProp(this_sprite, "speed"), "East");
-  if (getProp(this_sprite, "x") > 450) {
-    setProp(this_sprite, "x", -50);
-  }
-}
+            // Level & Win Condition (9 points = next level, Level 5 = Win)
+            if (score >= 9) {
+              level += 1;
+              score = 0;
+              if (level >= 5) {
+                gameState = "WIN";
+              }
+            }
+            break;
+          }
+        }
+      }
 
-function moving_north_and_looping(this_sprite) {
-  moveInDirection(this_sprite, getProp(this_sprite, "speed"), "North");
-  if (getProp(this_sprite, "y") > 450) {
-    setProp(this_sprite, "y", -50);
-  }
-}
+      // Check Collisions: Enemy Laser vs Player
+      for (let i = enemyLasers.length - 1; i >= 0; i--) {
+        if (isColliding(enemyLasers[i], player)) {
+          enemyLasers.splice(i, 1);
+          hitsTaken += 1;
 
-function moving_south_and_looping(this_sprite) {
-  moveInDirection(this_sprite, getProp(this_sprite, "speed"), "South");
-  if (getProp(this_sprite, "y") < -50) {
-    setProp(this_sprite, "y", 450);
-  }
-}
+          // Respawn player at center-bottom
+          player.x = 188;
+          player.y = 367;
 
+          // 3 hits = Game Over
+          if (hitsTaken >= 3) {
+            gameState = "GAMEOVER";
+          }
+        }
+      }
+    }
+
+    // Render Loop
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (gameState === "PLAYING") {
+        // Draw Space Stars
+        ctx.fillStyle = "white";
+        stars.forEach(s => ctx.fillRect(s.x, s.y, s.size, s.size));
+
+        // Draw HUD (Level, Score, Lives)
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 18px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("Level: " + level, 20, 32);
+        
+        ctx.textAlign = "center";
+        ctx.fillText("Lives: " + "❤️".repeat(3 - hitsTaken), canvas.width / 2, 32);
+
+        ctx.textAlign = "right";
+        ctx.fillText("Score: " + score + "/9", canvas.width - 20, 32);
+
+        // Draw Player Spaceship
+        ctx.font = "34px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText("🚀", player.x + player.width / 2, player.y);
+
+        // Draw Enemies
+        enemies.forEach((enemy) => {
+          ctx.fillText(enemy.emoji, enemy.x + enemy.width / 2, enemy.y);
+        });
+
+        // Draw Player Lasers
+        ctx.fillStyle = "#00ffcc";
+        playerLasers.forEach((l) => {
+          ctx.fillRect(l.x, l.y, l.width, l.height);
+        });
+
+        // Draw Enemy Projectiles
+        ctx.fillStyle = "#ff4444";
+        enemyLasers.forEach((l) => {
+          ctx.beginPath();
+          ctx.arc(l.x + l.width / 2, l.y + l.height / 2, l.width / 2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+      } else {
+        // Cave / End Screen Background (Matches setBackgroundImageAs("cave"))
+        ctx.fillStyle = "#2b1d14";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = gameState === "WIN" ? "#4ade80" : "#f87171";
+        ctx.font = "bold 40px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(gameState === "WIN" ? "You Win!" : "Game Over", canvas.width / 2, canvas.height / 2 - 20);
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "18px sans-serif";
+        ctx.fillText("Press R to Play Again", canvas.width / 2, canvas.height / 2 + 30);
+      }
+    }
+
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // Start Game
+    initEnemies();
+    gameLoop();
+  </script>
+</body>
+</html>
