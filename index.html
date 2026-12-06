@@ -1,295 +1,120 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Space Battle Game</title>
-  <style>
-    body {
-      margin: 0;
-      padding: 0;
-      background-color: #090a0f;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      color: white;
-    }
-    canvas {
-      border: 3px solid #3a3f58;
-      border-radius: 8px;
-      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
-      box-shadow: 0 0 25px rgba(0, 200, 255, 0.2);
-    }
-    .instructions {
-      margin-top: 12px;
-      font-size: 14px;
-      color: #a0a8c0;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Space Battle</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100dvh;overflow:hidden;overscroll-behavior:none;font-family:sans-serif;background:#f4f5f7;display:flex;flex-direction:column}
+header{background:#0093a4;color:#fff;height:38px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px}
+button{cursor:pointer;border:none;font-weight:700;touch-action:manipulation}
+#runBtn{background:#ffa400;color:#fff;border-radius:5px;padding:4px 12px;font-size:13px}
+#runBtn.on{background:#2d3436}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px 10px 10px;max-width:360px;width:100%;margin:0 auto;min-height:0}
+.stage{background:#fff;border:1px solid #dfe6e9;border-radius:8px;padding:4px;flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+canvas{max-width:100%;max-height:100%;aspect-ratio:1/1;border-radius:5px;background:radial-gradient(circle at bottom,#1b2735,#090a0f);display:block}
+.pad-bar{width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
+.dpad{display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,36px);gap:2px}
+.dpad button{background:#fff;border:1.5px solid #cbd5e1;border-radius:8px;font-size:14px;color:#334155}
+.dpad button:active{background:#e2e8f0}
+#u{grid-area:1/2}#l{grid-area:2/1}#r{grid-area:2/3}#d{grid-area:3/2}
+#fire{width:66px;height:66px;border-radius:50%;background:#ff4757;border:2.5px solid #ff6b81;color:#fff;font-size:13px}
+#fire:active{background:#ee5253}
+</style>
 </head>
 <body>
-
-  <canvas id="gameCanvas" width="400" height="450"></canvas>
-  <div class="instructions">
-    Use <b>Arrow Keys</b> to move &bull; Press <b>Up Arrow</b> (or <b>Space</b>) to shoot &bull; Press <b>R</b> to restart
+<header><span>CODE &bull; Space Battle</span><button id="runBtn">&#9654; Run</button></header>
+<main>
+  <div class="stage"><canvas id="c" width="400" height="400"></canvas></div>
+  <div class="pad-bar">
+    <div class="dpad"><button id="u">&#9650;</button><button id="l">&#9664;</button><button id="r">&#9654;</button><button id="d">&#9660;</button></div>
+    <button id="fire">FIRE</button>
   </div>
+</main>
+<script>
+const c=document.getElementById("c"),ctx=c.getContext("2d"),runBtn=document.getElementById("runBtn");
+let state="READY",score=0,level=1,hits=0,keys={},pLasers=[],eLasers=[],enemies=[];
+const p={x:180,y:345,w:36,h:36,s:5};
+const stars=Array.from({length:40},()=>({x:Math.random()*400,y:Math.random()*400,s:Math.random()*2+1}));
 
-  <script>
-    const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
+function init(){
+  score=0;level=1;hits=0;p.x=180;p.y=345;pLasers=[];eLasers=[];
+  enemies=[
+    {x:40,y:65,w:32,h:32,s:2.2,d:1,rate:1500,last:Date.now(),e:"👾"},
+    {x:200,y:80,w:32,h:32,s:2.5,d:-1,rate:2000,last:Date.now(),e:"👽"},
+    {x:340,y:65,w:32,h:32,s:2.0,d:1,rate:2500,last:Date.now(),e:"🛸"}
+  ];
+}
+runBtn.onclick=()=>{
+  init();
+  if(state==="READY"){state="PLAYING";runBtn.innerHTML="&#8634; Reset";runBtn.classList.add("on");}
+  else{state="READY";runBtn.innerHTML="&#9654; Run";runBtn.classList.remove("on");}
+};
+const shoot=()=>{if(state==="PLAYING")pLasers.push({x:p.x+15,y:p.y,w:6,h:14,s:7});};
+onkeydown=e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();if((e.code==="ArrowUp"||e.code==="Space")&&!keys[e.code])shoot();keys[e.code]=1;};
+onkeyup=e=>keys[e.code]=0;
 
-    // Game Variables (Matching your Code.org logic)
-    let score = 0;
-    let level = 1;
-    let hitsTaken = 0; // 'wtegssf' in your original code
-    let gameState = "PLAYING"; // PLAYING, GAMEOVER, WIN
+const bind=(id,k,f)=>{const b=document.getElementById(id),dn=e=>{e.preventDefault();if(f&&!keys[k])shoot();keys[k]=1;},up=e=>{e.preventDefault();keys[k]=0;};b.onmousedown=b.ontouchstart=dn;b.onmouseup=b.onmouseleave=b.ontouchend=up;};
+bind("l","ArrowLeft");bind("r","ArrowRight");bind("u","ArrowUp");bind("d","ArrowDown");bind("fire","F",1);
 
-    // Player Setup
-    const player = {
-      x: 180,
-      y: 385,
-      width: 36,
-      height: 36,
-      speed: 5
-    };
+const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 
-    // Enemies Setup (3 patrolling retro creatures)
-    let enemies = [];
-    function initEnemies() {
-      enemies = [
-        { id: 1, x: 40,  y: 70, width: 32, height: 32, speed: 2.2, dir: 1, fireRate: 1500, lastShot: Date.now(), emoji: "👾" },
-        { id: 2, x: 200, y: 85, width: 32, height: 32, speed: 2.5, dir: -1, fireRate: 2000, lastShot: Date.now(), emoji: "👽" },
-        { id: 3, x: 340, y: 70, width: 32, height: 32, speed: 2.0, dir: 1, fireRate: 2500, lastShot: Date.now(), emoji: "🛸" }
-      ];
-    }
+function loop(){
+  if(state==="PLAYING"){
+    if(keys.ArrowLeft&&p.x>0)p.x-=p.s;
+    if(keys.ArrowRight&&p.x+p.w<400)p.x+=p.s;
+    if(keys.ArrowUp&&p.y>140)p.y-=p.s;
+    if(keys.ArrowDown&&p.y+p.h<400)p.y+=p.s;
+    pLasers=pLasers.filter(l=>(l.y-=l.s)>0);
+    eLasers=eLasers.filter(l=>(l.y+=l.s)<400);
 
-    // Projectiles
-    let playerLasers = [];
-    let enemyLasers = [];
+    const now=Date.now();
+    enemies.forEach(e=>{
+      e.x+=e.s*e.d;
+      if(e.x<=0||e.x+e.w>=400)e.d*=-1;
+      if(now-e.last>=e.rate){eLasers.push({x:e.x+12,y:e.y+e.h,w:8,h:8,s:3.5+level*0.4});e.last=now;}
+    });
 
-    // Background Stars
-    const stars = Array.from({ length: 45 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      size: Math.random() * 2 + 1
+    pLasers.forEach((l,i)=>enemies.forEach(e=>{
+      if(hit(l,e)){
+        pLasers.splice(i,1);score++;e.x=Math.random()*350+10;e.y=Math.random()*40+55;
+        if(score>=9){level++;score=0;if(level>=5)state="WIN";}
+      }
     }));
 
-    // Keyboard Tracking
-    const keys = {};
-    window.addEventListener("keydown", (e) => {
-      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
-        e.preventDefault();
-      }
-      
-      // Shoot when Up or Space is pressed (matches keyPressed("when", "up"))
-      if ((e.code === "ArrowUp" || e.code === "Space") && !keys[e.code] && gameState === "PLAYING") {
-        playerLasers.push({
-          x: player.x + player.width / 2 - 3,
-          y: player.y,
-          width: 6,
-          height: 14,
-          speed: 7
-        });
-      }
-
-      // Restart game
-      if (e.code === "KeyR" && gameState !== "PLAYING") {
-        resetGame();
-      }
-
-      keys[e.code] = true;
+    eLasers.forEach((l,i)=>{
+      if(hit(l,p)){eLasers.splice(i,1);hits++;p.x=180;p.y=345;if(hits>=3)state="GAMEOVER";}
     });
+  }
 
-    window.addEventListener("keyup", (e) => {
-      keys[e.code] = false;
-    });
-
-    function resetGame() {
-      score = 0;
-      level = 1;
-      hitsTaken = 0;
-      player.x = 180;
-      player.y = 385;
-      playerLasers = [];
-      enemyLasers = [];
-      gameState = "PLAYING";
-      initEnemies();
+  ctx.clearRect(0,0,400,400);
+  if(state==="READY"||state==="PLAYING"){
+    ctx.fillStyle="#fff";stars.forEach(s=>ctx.fillRect(s.x,s.y,s.s,s.s));
+    ctx.fillStyle="rgba(255,255,255,.9)";ctx.fillRect(14,12,88,26);ctx.fillRect(298,12,88,26);
+    ctx.fillStyle="#222";ctx.font="bold 14px sans-serif";ctx.textBaseline="middle";
+    ctx.textAlign="left";ctx.fillText("level: "+level,22,25);
+    ctx.textAlign="right";ctx.fillText("score: "+score,378,25);
+    ctx.textAlign="center";ctx.font="16px sans-serif";ctx.fillText("❤️".repeat(3-hits),200,25);
+    ctx.font="34px sans-serif";ctx.textBaseline="top";
+    ctx.fillText("🚀",p.x+18,p.y);
+    enemies.forEach(e=>ctx.fillText(e.e,e.x+16,e.y));
+    ctx.fillStyle="#00ffcc";pLasers.forEach(l=>ctx.fillRect(l.x,l.y,l.w,l.h));
+    ctx.fillStyle="#ff4444";eLasers.forEach(l=>{ctx.beginPath();ctx.arc(l.x+4,l.y+4,4,0,7);ctx.fill();});
+    if(state==="READY"){
+      ctx.fillStyle="rgba(0,0,0,.45)";ctx.fillRect(0,0,400,400);
+      ctx.fillStyle="#fff";ctx.font="bold 20px sans-serif";ctx.textBaseline="middle";
+      ctx.fillText("Tap 'Run' at top right!",200,200);
     }
-
-    // Collision Detection Helper (AABB)
-    function isColliding(a, b) {
-      return (
-        a.x < b.x + b.width &&
-        a.x + a.width > b.x &&
-        a.y < b.y + b.height &&
-        a.y + a.height > b.y
-      );
-    }
-
-    // Main Update Loop
-    function update() {
-      if (gameState !== "PLAYING") return;
-
-      // Player Movement (moving_with_arrow_keys)
-      if (keys["ArrowLeft"] && player.x > 0) player.x -= player.speed;
-      if (keys["ArrowRight"] && player.x + player.width < canvas.width) player.x += player.speed;
-      if (keys["ArrowUp"] && player.y > 160) player.y -= player.speed;
-      if (keys["ArrowDown"] && player.y + player.height < canvas.height) player.y += player.speed;
-
-      // Update Player Lasers (moving_north)
-      for (let i = playerLasers.length - 1; i >= 0; i--) {
-        playerLasers[i].y -= playerLasers[i].speed;
-        if (playerLasers[i].y < 0) {
-          playerLasers.splice(i, 1);
-        }
-      }
-
-      // Update Enemies (patrolling + everyInterval shooting)
-      const now = Date.now();
-      enemies.forEach((enemy) => {
-        enemy.x += enemy.speed * enemy.dir;
-        if (enemy.x <= 0 || enemy.x + enemy.width >= canvas.width) {
-          enemy.dir *= -1;
-        }
-
-        // Enemy Shooting (every 1.5s, 2.0s, and 2.5s)
-        if (now - enemy.lastShot >= enemy.fireRate) {
-          enemyLasers.push({
-            x: enemy.x + enemy.width / 2 - 4,
-            y: enemy.y + enemy.height,
-            width: 8,
-            height: 8,
-            speed: 3.5 + (level * 0.4) // Slightly faster per level
-          });
-          enemy.lastShot = now;
-        }
-      });
-
-      // Update Enemy Lasers (moving_south)
-      for (let i = enemyLasers.length - 1; i >= 0; i--) {
-        enemyLasers[i].y += enemyLasers[i].speed;
-        if (enemyLasers[i].y > canvas.height) {
-          enemyLasers.splice(i, 1);
-        }
-      }
-
-      // Check Collisions: Player Laser vs Enemies
-      for (let i = playerLasers.length - 1; i >= 0; i--) {
-        for (let j = 0; j < enemies.length; j++) {
-          if (isColliding(playerLasers[i], enemies[j])) {
-            playerLasers.splice(i, 1);
-            score += 1;
-
-            // Respawn enemy at random X near the top
-            enemies[j].x = Math.random() * (canvas.width - 40) + 10;
-            enemies[j].y = Math.random() * 40 + 65;
-
-            // Level & Win Condition (9 points = next level, Level 5 = Win)
-            if (score >= 9) {
-              level += 1;
-              score = 0;
-              if (level >= 5) {
-                gameState = "WIN";
-              }
-            }
-            break;
-          }
-        }
-      }
-
-      // Check Collisions: Enemy Laser vs Player
-      for (let i = enemyLasers.length - 1; i >= 0; i--) {
-        if (isColliding(enemyLasers[i], player)) {
-          enemyLasers.splice(i, 1);
-          hitsTaken += 1;
-
-          // Respawn player at center-bottom
-          player.x = 188;
-          player.y = 367;
-
-          // 3 hits = Game Over
-          if (hitsTaken >= 3) {
-            gameState = "GAMEOVER";
-          }
-        }
-      }
-    }
-
-    // Render Loop
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      if (gameState === "PLAYING") {
-        // Draw Space Stars
-        ctx.fillStyle = "white";
-        stars.forEach(s => ctx.fillRect(s.x, s.y, s.size, s.size));
-
-        // Draw HUD (Level, Score, Lives)
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 18px sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText("Level: " + level, 20, 32);
-        
-        ctx.textAlign = "center";
-        ctx.fillText("Lives: " + "❤️".repeat(3 - hitsTaken), canvas.width / 2, 32);
-
-        ctx.textAlign = "right";
-        ctx.fillText("Score: " + score + "/9", canvas.width - 20, 32);
-
-        // Draw Player Spaceship
-        ctx.font = "34px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "top";
-        ctx.fillText("🚀", player.x + player.width / 2, player.y);
-
-        // Draw Enemies
-        enemies.forEach((enemy) => {
-          ctx.fillText(enemy.emoji, enemy.x + enemy.width / 2, enemy.y);
-        });
-
-        // Draw Player Lasers
-        ctx.fillStyle = "#00ffcc";
-        playerLasers.forEach((l) => {
-          ctx.fillRect(l.x, l.y, l.width, l.height);
-        });
-
-        // Draw Enemy Projectiles
-        ctx.fillStyle = "#ff4444";
-        enemyLasers.forEach((l) => {
-          ctx.beginPath();
-          ctx.arc(l.x + l.width / 2, l.y + l.height / 2, l.width / 2, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-      } else {
-        // Cave / End Screen Background (Matches setBackgroundImageAs("cave"))
-        ctx.fillStyle = "#2b1d14";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.fillStyle = gameState === "WIN" ? "#4ade80" : "#f87171";
-        ctx.font = "bold 40px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(gameState === "WIN" ? "You Win!" : "Game Over", canvas.width / 2, canvas.height / 2 - 20);
-
-        ctx.fillStyle = "#e2e8f0";
-        ctx.font = "18px sans-serif";
-        ctx.fillText("Press R to Play Again", canvas.width / 2, canvas.height / 2 + 30);
-      }
-    }
-
-    function gameLoop() {
-      update();
-      draw();
-      requestAnimationFrame(gameLoop);
-    }
-
-    // Start Game
-    initEnemies();
-    gameLoop();
-  </script>
+  }else{
+    ctx.fillStyle="#2b1d14";ctx.fillRect(0,0,400,400);
+    ctx.fillStyle=state==="WIN"?"#4ade80":"#f87171";ctx.font="bold 38px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(state==="WIN"?"You win":"Game Over",200,185);
+    ctx.fillStyle="#e2e8f0";ctx.font="16px sans-serif";ctx.fillText("Tap 'Reset' to play again",200,228);
+  }
+  requestAnimationFrame(loop);
+}
+init();loop();
+</script>
 </body>
 </html>
